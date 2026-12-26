@@ -11,12 +11,12 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// Confetti burst: explosive spray of colorful spinning paper pieces that erupt from
 /// corner poppers and a center starburst at the start of each subtitle.
 /// </summary>
-public class AdvancedEffectConfetti : IAdvancedEffectDisplay
+public class AdvancedEffectConfetti : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectConfetti;
     public string Description => Se.Language.Assa.AdvancedEffectConfettiDescription;
     public bool UsesAudio => false;
-    public int PieceCount { get; set; } = 150;
+    public int PieceCount { get; set => SetProperty(ref field, value); } = 150;
 
     public override string ToString() => Name;
 
@@ -56,8 +56,7 @@ public class AdvancedEffectConfetti : IAdvancedEffectDisplay
             return result;
         }
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         foreach (var sub in subtitles)
         {

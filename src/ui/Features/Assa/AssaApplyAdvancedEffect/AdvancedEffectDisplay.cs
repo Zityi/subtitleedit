@@ -1,10 +1,17 @@
-﻿using Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 using Nikse.SubtitleEdit.Features.Main;
 using Nikse.SubtitleEdit.Logic.Media;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect;
+
+// Settings are value types. Freeze them for the background render while the user edits the originals.
+public abstract class ConfigurableEffect : ObservableObject
+{
+    internal IAdvancedEffectDisplay Snapshot() => (IAdvancedEffectDisplay)MemberwiseClone();
+}
 
 public interface IAdvancedEffectDisplay
 {
@@ -31,6 +38,12 @@ public static class AdvancedEffectDisplayFactory
             new AdvancedEffectAudioTextPulse(),
             new AdvancedEffectBlurInWords(),
             new AdvancedEffectBoldCaptions(),
+            new AdvancedEffectPopInOut(),
+            new AdvancedEffectBlurInOut(),
+            new AdvancedEffectSlideUp(),
+            new AdvancedEffectSlideDown(),
+            new AdvancedEffectShake(),
+            new AdvancedEffectPulse(),
             new AdvancedEffectBounceIn(),
             new AdvancedEffectCinematicTitle(),
             new AdvancedEffectConfetti(),

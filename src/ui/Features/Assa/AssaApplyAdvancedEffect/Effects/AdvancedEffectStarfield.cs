@@ -7,13 +7,13 @@ using System.Linq;
 
 namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 
-public class AdvancedEffectStarfield : IAdvancedEffectDisplay
+public class AdvancedEffectStarfield : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectStarfield;
     public string Description => Se.Language.Assa.AdvancedEffectStarfieldDescription;
     public bool UsesAudio => false;
-    public int StarCount { get; set; } = 650;
-    public decimal SpeedMultiplier { get; set; } = 1.0m;
+    public int StarCount { get; set => SetProperty(ref field, value); } = 650;
+    public decimal SpeedMultiplier { get; set => SetProperty(ref field, value); } = 1.0m;
 
     public override string ToString() => Name;
 
@@ -27,8 +27,7 @@ public class AdvancedEffectStarfield : IAdvancedEffectDisplay
 
         Random rng = new Random(subtitles[0].Text.GetHashCode());
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
         int cx = w / 2;
         int cy = h / 2;
 
@@ -37,7 +36,7 @@ public class AdvancedEffectStarfield : IAdvancedEffectDisplay
         double totalMs = (globalEnd - globalStart).TotalMilliseconds;
 
         // The UI binding can hand over a transient 0 (cleared spinner) or an out-of-range
-        // value while the preview timer is running - clamp before dividing
+        // value during editing - clamp before dividing
         double speedMultiplier = Math.Clamp((double)SpeedMultiplier, 0.1, 10.0);
 
         for (int i = 0; i < StarCount; i++)

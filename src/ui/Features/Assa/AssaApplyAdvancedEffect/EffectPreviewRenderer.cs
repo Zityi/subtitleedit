@@ -87,6 +87,11 @@ public static class EffectPreviewRenderer
             EffectPreviewKind.RollingCaptions => 0.7,
             EffectPreviewKind.WordByWord => 0.4,
             EffectPreviewKind.SlideInLeft or EffectPreviewKind.SlideInRight => 0.13,
+            EffectPreviewKind.SlideUp or EffectPreviewKind.SlideDown => 0.095,
+            EffectPreviewKind.PopInOut => 0.045,
+            EffectPreviewKind.BlurInOut => 0.06,
+            EffectPreviewKind.Shake => 0.015,
+            EffectPreviewKind.Pulse => 0.125,
             EffectPreviewKind.BounceIn => 0.13,
             EffectPreviewKind.WordFlip3D => 0.17,
             EffectPreviewKind.CinematicTitle => 0.3,
@@ -163,6 +168,51 @@ public static class EffectPreviewRenderer
                 var away = EaseInCubic(Clamp01((p - 0.8) / 0.18));
                 var dx = direction * ((1 - into) + away) * (bounds.Width * 0.5 + layout.Width / 2);
                 DrawText(ctx, layout, origin, g => GlyphStyle.Default(Brushes.White) with { Dx = dx });
+                break;
+            }
+            case EffectPreviewKind.SlideUp:
+            case EffectPreviewKind.SlideDown:
+            {
+                var offscreen = kind == EffectPreviewKind.SlideUp ? bounds.Bottom : bounds.Top - layout.Height;
+                var dy = (offscreen - origin.Y) * (1 - Clamp01(Math.Min(t, CycleSeconds - t) / 0.4));
+                DrawText(ctx, layout, origin, g => GlyphStyle.Default(Brushes.White) with { Dy = dy });
+                break;
+            }
+            case EffectPreviewKind.BlurInOut:
+            {
+                var focus = Clamp01(Math.Min(t, CycleSeconds - t) / 0.35);
+                DrawText(ctx, layout, origin, g => GlyphStyle.Default(Brushes.White) with
+                {
+                    Opacity = focus,
+                    Glow = focus < 1 ? Color.FromArgb((byte)(255 * (1 - focus)), 255, 255, 255) : null,
+                });
+                break;
+            }
+            case EffectPreviewKind.Shake:
+            {
+                var anchor = new Point(origin.X + layout.Width / 2, origin.Y + layout.Height);
+                var angle = Math.Sin(t * Math.PI / 0.055 - Math.PI / 2) * (1 - Clamp01(t / 0.33)) * Math.PI / 30;
+                using (ctx.PushTransform(Matrix.CreateTranslation(-anchor.X, -anchor.Y) *
+                           Matrix.CreateRotation(angle) * Matrix.CreateTranslation(anchor.X, anchor.Y)))
+                {
+                    DrawText(ctx, layout, origin, g => GlyphStyle.Default(Brushes.White));
+                }
+                break;
+            }
+            case EffectPreviewKind.PopInOut:
+            case EffectPreviewKind.Pulse:
+            {
+                var exit = Clamp01((CycleSeconds - t) / 0.16);
+                var pop = kind == EffectPreviewKind.PopInOut;
+                var scale = pop
+                    ? 0.8 + 0.3 * Clamp01(t / 0.16) - 0.1 * Clamp01((t - 0.16) / 0.08) - 0.2 * (1 - exit)
+                    : 1 + 0.04 * (1 - Math.Cos(p * 8 * Math.PI));
+                var anchor = new Point(origin.X + layout.Width / 2, origin.Y + layout.Height);
+                using (ctx.PushTransform(ScaleAbout(anchor, scale, scale)))
+                using (ctx.PushOpacity(pop ? Math.Min(Clamp01(t / 0.16), exit) : 1))
+                {
+                    DrawText(ctx, layout, origin, g => GlyphStyle.Default(Brushes.White));
+                }
                 break;
             }
             case EffectPreviewKind.BounceIn:

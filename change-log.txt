@@ -3,6 +3,35 @@ Subtitle Edit Changelog
 
 -----------------------------------------------------------------------------------------------------
 
+v5.6.0-beta4 (26th of December 2026)
+
+* Video > More > Translate speech: dub a video using the open subtitle or speech-to-text
+* Waveform: read burned-in subtitles from a new selection with OCR - thx LightYear512
+* Show actor names and automatically assign speaker colors in the video preview
+* ASS: add six caption animations and show rendered previews in the advanced effects guide
+* Azure Speech: remember phrase lists, save named presets and import or export UTF-8 files - thx Soren90912
+* Add Rikai 3.3B alpha for Japanese ↔ English and Bilge Gemma 3 27B for English ↔ Turkish to llama.cpp translation - thx umitseyhan75
+* Preserve symbol-only subtitles during translation and keep them from stalling batch jobs
+* Fix line breaks in AI edits and ASS dialogue
+* Improve Latin nOCR recognition and spacing for English, French, Spanish and Dutch SUP subtitles - thx fraternl
+* Fix Video OCR start and end times appearing up to 100 ms early
+* Waveform: set the subtitle jump offset and keep the playhead in place when zooming - thx 114562175
+* Apply waveform toolbar font sizes and margins without resetting the waveform height - thx 114562175
+* Remember the editor height across restarts - thx sojey
+* Move the seek bar above the video controls in narrow layouts - thx pdjdev
+* Multiple Replace: remember custom column widths and keep text columns compact - thx kadrimarzouki
+* Compare: keep the list in place after taking a line from the other subtitle - thx mjuhasz
+* Allow disabling Ctrl+Shift text direction changes in General settings
+* Fix Play Translate overwriting subtitle text when navigating after starting in right-to-left mode - thx kadrimarzouki
+* Auto-wrap when Surround With pushes a line over the profile limit - thx kadrimarzouki
+* Save words and names added during Microsoft Word spell check and refresh live spelling - thx moob158
+* Update EBU STL properties and cue frames when changing frame rate - thx nmvp6nhc2k-yannis
+* Fix garbled text in CrispEmbed OCR, video titles, microphone names and external tool messages on Windows - thx LightYear512
+* Update German, Italian, Japanese and Simplified Chinese translations - thx FunkyKnilch, bovirus, hisui3393 and wycoding
+
+
+-----------------------------------------------------------------------------------------------------
+
 v5.6.0-beta3 (24th of December 2026)
 
 * Video > More > Remove swear words in speech: mute, beep or replace detected words in the audio

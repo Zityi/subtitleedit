@@ -13,7 +13,7 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// has characters 0..i in white and the remaining characters dimmed — batching consecutive
 /// same-color characters to keep the output compact.
 /// </summary>
-public class AdvancedEffectKaraoke : IAdvancedEffectDisplay
+public class AdvancedEffectKaraoke : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectKaraoke;
     public string Description => Se.Language.Assa.AdvancedEffectKaraokeDescription;
@@ -27,7 +27,7 @@ public class AdvancedEffectKaraoke : IAdvancedEffectDisplay
     /// highlight progresses visually right-to-left. Auto-enabled for right-to-left languages
     /// (Hebrew, Arabic, ...) where the default left-to-right reveal runs backwards. (#12271)
     /// </summary>
-    public bool RightToLeft { get; set; }
+    public bool RightToLeft { get; set => SetProperty(ref field, value); }
 
     public override string ToString() => Name;
 

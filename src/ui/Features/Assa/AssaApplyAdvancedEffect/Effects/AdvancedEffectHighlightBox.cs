@@ -19,15 +19,15 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// active word's box shows) under the normal text layer. Different layers never collide, so
 /// both lay out identically.
 /// </summary>
-public class AdvancedEffectHighlightBox : IAdvancedEffectDisplay, IAdvancedEffectHeaderUpdater
+public class AdvancedEffectHighlightBox : ConfigurableEffect, IAdvancedEffectDisplay, IAdvancedEffectHeaderUpdater
 {
     public string Name => Se.Language.Assa.AdvancedEffectHighlightBox;
     public string Description => Se.Language.Assa.AdvancedEffectHighlightBoxDescription;
     public bool UsesAudio => false;
 
-    public Color BoxColor { get; set; } = Color.FromRgb(0x7C, 0x3A, 0xED);
-    public Color ActiveTextColor { get; set; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
-    public bool UpperCase { get; set; }
+    public Color BoxColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0x7C, 0x3A, 0xED);
+    public Color ActiveTextColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public bool UpperCase { get; set => SetProperty(ref field, value); }
 
     public override string ToString() => Name;
 

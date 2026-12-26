@@ -6,12 +6,12 @@ using System.Text;
 
 namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 
-public class AdvancedEffectWordSpacing : IAdvancedEffectDisplay
+public class AdvancedEffectWordSpacing : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectWordSpacing;
     public string Description => Se.Language.Assa.AdvancedEffectWordSpacingDescription;
     public bool UsesAudio => false;
-    public decimal SpacingPixels { get; set; } = 10m;
+    public decimal SpacingPixels { get; set => SetProperty(ref field, value); } = 10m;
 
     public override string ToString() => Name;
 

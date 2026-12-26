@@ -11,12 +11,12 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// Fireflies effect: warm-yellow glowing dots that drift organically across the screen,
 /// pulsing their glow and fading between segments like real fireflies blinking.
 /// </summary>
-public class AdvancedEffectFireflies : IAdvancedEffectDisplay
+public class AdvancedEffectFireflies : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectFireflies;
     public string Description => Se.Language.Assa.AdvancedEffectFirefliesDescription;
     public bool UsesAudio => false;
-    public int FireflyCount { get; set; } = 60;
+    public int FireflyCount { get; set => SetProperty(ref field, value); } = 60;
 
     public override string ToString() => Name;
 
@@ -34,8 +34,8 @@ public class AdvancedEffectFireflies : IAdvancedEffectDisplay
         Random rng = new Random(subtitles[0].Text.GetHashCode());
 
         // The 40 px screen-edge margins below need at least ~80 px in each direction
-        int w = width > 80 ? width : 1280;
-        int h = height > 80 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
+        var inset = Math.Min(40, Math.Min(w, h) / 2);
 
         var globalStart = subtitles.Min(s => s.StartTime);
         var globalEnd = subtitles.Max(s => s.EndTime);
@@ -85,10 +85,10 @@ public class AdvancedEffectFireflies : IAdvancedEffectDisplay
                 }
 
                 // Organic drift: move to a nearby random position
-                int startX = rng.Next(40, w - 40);
-                int startY = rng.Next(40, h - 40);
-                int endX = Math.Clamp(startX + rng.Next(-200, 201), 40, w - 40);
-                int endY = Math.Clamp(startY + rng.Next(-130, 131), 40, h - 40);
+                int startX = rng.Next(inset, w - inset);
+                int startY = rng.Next(inset, h - inset);
+                int endX = Math.Clamp(startX + rng.Next(-200, 201), inset, w - inset);
+                int endY = Math.Clamp(startY + rng.Next(-130, 131), inset, h - inset);
 
                 string color = coreColors[rng.Next(coreColors.Length)];
                 string hexAlpha = alpha.ToString("X2");

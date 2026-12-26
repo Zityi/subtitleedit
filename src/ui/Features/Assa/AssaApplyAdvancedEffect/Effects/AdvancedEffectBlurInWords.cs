@@ -13,14 +13,14 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// per-word \t times are relative to the line start. A line that marks its active word
 /// (one line per word) blurs in just that word, with the earlier words already shown.
 /// </summary>
-public class AdvancedEffectBlurInWords : IAdvancedEffectDisplay
+public class AdvancedEffectBlurInWords : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectBlurInWords;
     public string Description => Se.Language.Assa.AdvancedEffectBlurInWordsDescription;
     public bool UsesAudio => false;
 
-    public bool Rise { get; set; } = true;
-    public bool UpperCase { get; set; }
+    public bool Rise { get; set => SetProperty(ref field, value); } = true;
+    public bool UpperCase { get; set => SetProperty(ref field, value); }
 
     public override string ToString() => Name;
 

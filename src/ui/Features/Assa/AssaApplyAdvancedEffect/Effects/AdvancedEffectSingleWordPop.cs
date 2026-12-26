@@ -10,15 +10,15 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// CapCut-style single word captions: one big word at a time, popping in (scale overshoot)
 /// as it is spoken.
 /// </summary>
-public class AdvancedEffectSingleWordPop : IAdvancedEffectDisplay
+public class AdvancedEffectSingleWordPop : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectSingleWordPop;
     public string Description => Se.Language.Assa.AdvancedEffectSingleWordPopDescription;
     public bool UsesAudio => false;
 
-    public Color TextColor { get; set; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
-    public bool UpperCase { get; set; } = true;
-    public int TextSizePercent { get; set; } = 150;
+    public Color TextColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public bool UpperCase { get; set => SetProperty(ref field, value); } = true;
+    public int TextSizePercent { get; set => SetProperty(ref field, value); } = 150;
 
     public override string ToString() => Name;
 

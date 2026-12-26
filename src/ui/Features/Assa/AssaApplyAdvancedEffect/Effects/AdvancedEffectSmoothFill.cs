@@ -13,21 +13,21 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// Smooth karaoke fill: a highlight color sweeps through each word as it is spoken (\kf,
 /// where the primary color is the "sung" part and the secondary color the rest).
 /// </summary>
-public class AdvancedEffectSmoothFill : IAdvancedEffectDisplay
+public class AdvancedEffectSmoothFill : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectSmoothFill;
     public string Description => Se.Language.Assa.AdvancedEffectSmoothFillDescription;
     public bool UsesAudio => false;
 
-    public Color FillColor { get; set; } = Color.FromRgb(0xFF, 0xD6, 0x0A);
-    public Color BaseColor { get; set; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
-    public bool UpperCase { get; set; }
+    public Color FillColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xD6, 0x0A);
+    public Color BaseColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public bool UpperCase { get; set => SetProperty(ref field, value); }
 
     /// <summary>
     /// For right-to-left languages (Persian, Arabic, Hebrew, ...): keep the words in reading order
     /// and sweep the fill from the right edge of each word. Auto-enabled for RTL text.
     /// </summary>
-    public bool RightToLeft { get; set; }
+    public bool RightToLeft { get; set => SetProperty(ref field, value); }
 
     // libass splits the text into separate bidi runs at every \kf, so RTL words come out in
     // left-to-right order; \fe-1 (libass 0.17+) lays out the whole line as one bidi paragraph.

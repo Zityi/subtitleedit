@@ -12,12 +12,12 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// Matrix effect: falling green character columns (background) with a letter-by-letter
 /// green-to-white reveal that builds the subtitle text from the rain.
 /// </summary>
-public class AdvancedEffectMatrix : IAdvancedEffectDisplay
+public class AdvancedEffectMatrix : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectMatrix;
     public string Description => Se.Language.Assa.AdvancedEffectMatrixDescription;
     public bool UsesAudio => false;
-    public int ColumnCount { get; set; } = 55;
+    public int ColumnCount { get; set => SetProperty(ref field, value); } = 55;
 
     private static readonly char[] MatrixPool =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$!?@#%&*<>[]{}|/;:".ToCharArray();
@@ -39,8 +39,7 @@ public class AdvancedEffectMatrix : IAdvancedEffectDisplay
 
         var rng = new Random(subtitles[0].Text.GetHashCode());
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         var globalStart = subtitles.Min(s => s.StartTime);
         var globalEnd = subtitles.Max(s => s.EndTime);

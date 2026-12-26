@@ -15,7 +15,7 @@ internal static class AdvancedEffectUtil
 {
     /// <summary>
     /// Safety cap for particle generators whose event count scales with the covered time
-    /// span (rain, snow, grain, ...). Keeps the 750 ms preview rebuild and the temp-file
+    /// span (rain, snow, grain, ...). Keeps the preview rebuild and the temp-file
     /// serialization bounded when the effect is applied across a long subtitle file.
     /// </summary>
     public const int MaxGeneratedEvents = 20_000;
@@ -58,28 +58,31 @@ internal static class AdvancedEffectUtil
     public static string ToAssColor(Color color) => $"&H{color.B:X2}{color.G:X2}{color.R:X2}&";
 
     /// <summary>
-    /// Resolves the coordinate space for positioning tags. \pos, \move and \clip use
-    /// SCRIPT coordinates (the header's PlayResX/PlayResY), not video pixels - with e.g.
-    /// the 384x288 default header, video-pixel geometry lands far outside the visible
-    /// area. Falls back to the video dimensions, then 1280x720, when the header has no
-    /// resolution.
+    /// Match libass when an ASS script omits either or both PlayRes dimensions.
+    /// Callers without a script can supply a video canvas instead.
     /// </summary>
     public static (int Width, int Height) GetScriptResolution(string header, int videoWidth, int videoHeight)
     {
-        int w = 0, h = 0;
-        if (!string.IsNullOrEmpty(header))
+        if (string.IsNullOrWhiteSpace(header))
         {
-            w = ParseHeaderInt(AdvancedSubStationAlpha.GetTagFromHeader("PlayResX", "[Script Info]", header));
-            h = ParseHeaderInt(AdvancedSubStationAlpha.GetTagFromHeader("PlayResY", "[Script Info]", header));
+            return (videoWidth > 0 ? videoWidth : 1280, videoHeight > 0 ? videoHeight : 720);
         }
 
+        var w = ParseHeaderInt(AdvancedSubStationAlpha.GetTagFromHeader("PlayResX", "[Script Info]", header));
+        var h = ParseHeaderInt(AdvancedSubStationAlpha.GetTagFromHeader("PlayResY", "[Script Info]", header));
+        if (w <= 0 && h <= 0)
+        {
+            return (AdvancedSubStationAlpha.DefaultWidth, AdvancedSubStationAlpha.DefaultHeight);
+        }
+
+        // libass infers 4:3 except for the special 1280x1024 canvas.
         if (w <= 0)
         {
-            w = videoWidth > 0 ? videoWidth : 1280;
+            w = h == 1024 ? 1280 : (int)Math.Min(int.MaxValue, (long)h * 4 / 3);
         }
         if (h <= 0)
         {
-            h = videoHeight > 0 ? videoHeight : 720;
+            h = w == 1280 ? 1024 : Math.Max(1, (int)((long)w * 3 / 4));
         }
         return (w, h);
     }

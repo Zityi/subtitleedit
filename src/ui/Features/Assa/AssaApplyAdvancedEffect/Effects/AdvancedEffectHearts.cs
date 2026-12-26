@@ -10,12 +10,12 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// Hearts rain: bezier-drawn hearts in three shape variants fall from the top of the screen,
 /// tumbling gently and fading, in layered depths with a red/pink palette.
 /// </summary>
-public class AdvancedEffectHearts : IAdvancedEffectDisplay
+public class AdvancedEffectHearts : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectHearts;
     public string Description => Se.Language.Assa.AdvancedEffectHeartsDescription;
     public bool UsesAudio => false;
-    public int HeartCount { get; set; } = 120;
+    public int HeartCount { get; set => SetProperty(ref field, value); } = 120;
 
     public override string ToString() => Name;
 
@@ -51,8 +51,7 @@ public class AdvancedEffectHearts : IAdvancedEffectDisplay
             return result;
         }
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         foreach (var sub in subtitles)
         {

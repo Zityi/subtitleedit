@@ -27,8 +27,7 @@ public class AdvancedEffectGlitch : IAdvancedEffectDisplay
             return result;
         }
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
         int baseX = w / 2;
         int baseY = h - 20; // standard \an2 bottom-centre position
 

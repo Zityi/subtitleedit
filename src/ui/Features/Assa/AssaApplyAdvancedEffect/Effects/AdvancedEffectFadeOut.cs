@@ -22,8 +22,7 @@ public class AdvancedEffectFadeOut : IAdvancedEffectDisplay
             return result;
         }
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         foreach (var sub in subtitles)
         {

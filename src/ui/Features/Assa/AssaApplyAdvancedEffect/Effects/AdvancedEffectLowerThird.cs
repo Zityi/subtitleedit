@@ -15,7 +15,7 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// bar slides in between them. All geometry is derived from the header's script resolution
 /// (\pos/\move are in PlayRes space, not video pixels).
 /// </summary>
-public class AdvancedEffectLowerThird : IAdvancedEffectDisplay
+public class AdvancedEffectLowerThird : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectLowerThird;
     public string Description => Se.Language.Assa.AdvancedEffectLowerThirdDescription;
@@ -24,7 +24,7 @@ public class AdvancedEffectLowerThird : IAdvancedEffectDisplay
     /// <summary>
     /// Color of the accent bar under the name.
     /// </summary>
-    public Color AccentColor { get; set; } = Color.FromRgb(0x00, 0xB4, 0xFF);
+    public Color AccentColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0x00, 0xB4, 0xFF);
 
     public override string ToString() => Name;
 

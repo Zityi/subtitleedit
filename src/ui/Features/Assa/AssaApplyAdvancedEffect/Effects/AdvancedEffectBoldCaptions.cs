@@ -12,14 +12,14 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// CapCut/short-video "bold" captions: upper case, thick outline and shadow, and the spoken
 /// word lights up in a highlight color and grows.
 /// </summary>
-public class AdvancedEffectBoldCaptions : IAdvancedEffectDisplay
+public class AdvancedEffectBoldCaptions : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectBoldCaptions;
     public string Description => Se.Language.Assa.AdvancedEffectBoldCaptionsDescription;
     public bool UsesAudio => false;
 
-    public Color HighlightColor { get; set; } = Color.FromRgb(0xFF, 0xD6, 0x0A);
-    public bool UpperCase { get; set; } = true;
+    public Color HighlightColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xD6, 0x0A);
+    public bool UpperCase { get; set => SetProperty(ref field, value); } = true;
 
     public override string ToString() => Name;
 

@@ -22,8 +22,7 @@ public class AdvancedEffectTvClose : IAdvancedEffectDisplay
             return result;
         }
 
-        var w = width > 0 ? width : 1280;
-        var h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         foreach (var sub in subtitles)
         {

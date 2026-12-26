@@ -489,6 +489,18 @@ public class LanguageAssa
     public string AdvancedEffectStarfieldStarCount { get; set; }
     public string AdvancedEffectGlitch { get; set; }
     public string AdvancedEffectGlitchDescription { get; set; }
+    public string AdvancedEffectPopInOut { get; set; }
+    public string AdvancedEffectPopInOutDescription { get; set; }
+    public string AdvancedEffectBlurInOut { get; set; }
+    public string AdvancedEffectBlurInOutDescription { get; set; }
+    public string AdvancedEffectSlideUp { get; set; }
+    public string AdvancedEffectSlideUpDescription { get; set; }
+    public string AdvancedEffectSlideDown { get; set; }
+    public string AdvancedEffectSlideDownDescription { get; set; }
+    public string AdvancedEffectShake { get; set; }
+    public string AdvancedEffectShakeDescription { get; set; }
+    public string AdvancedEffectPulse { get; set; }
+    public string AdvancedEffectPulseDescription { get; set; }
     public string AdvancedEffectBounceIn { get; set; }
     public string AdvancedEffectBounceInDescription { get; set; }
     public string AdvancedEffectFireflies { get; set; }
@@ -1047,6 +1059,18 @@ public class LanguageAssa
         AdvancedEffectStarfieldStarCount = "Star count";
         AdvancedEffectGlitch = "Glitch";
         AdvancedEffectGlitchDescription = "Digital glitch with chromatic aberration, white flashes and distortion overlays";
+        AdvancedEffectPopInOut = "Pop in/out";
+        AdvancedEffectPopInOutDescription = "The caption grows past its normal size, settles, then shrinks and fades away";
+        AdvancedEffectBlurInOut = "Blur in/out";
+        AdvancedEffectBlurInOutDescription = "The caption comes into focus and blurs away at the end";
+        AdvancedEffectSlideUp = "Slide up";
+        AdvancedEffectSlideUpDescription = "The caption slides up from below, holds, then slides back down";
+        AdvancedEffectSlideDown = "Slide down";
+        AdvancedEffectSlideDownDescription = "The caption slides down from above, holds, then slides back up";
+        AdvancedEffectShake = "Shake";
+        AdvancedEffectShakeDescription = "The caption rocks rapidly from side to side and settles";
+        AdvancedEffectPulse = "Pulse";
+        AdvancedEffectPulseDescription = "The caption gently grows and shrinks in a steady rhythm without audio";
         AdvancedEffectBounceIn = "Bounce in";
         AdvancedEffectBounceInDescription = "Each character springs in with elastic pop animation, staggered left to right";
         AdvancedEffectFireflies = "Fireflies (background)";

@@ -25,8 +25,7 @@ public class AdvancedEffectOldMovie : IAdvancedEffectDisplay
 
         Random rng = new Random(subtitles[0].Text.GetHashCode());
 
-        int w = width > 0 ? width : 1280;
-        int h = height > 0 ? height : 720;
+        var (w, h) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         var globalStart = subtitles.Min(s => s.StartTime);
         var globalEnd = subtitles.Max(s => s.EndTime);
@@ -67,7 +66,8 @@ public class AdvancedEffectOldMovie : IAdvancedEffectDisplay
                 scratch.StartTime = globalStart.Add(TimeSpan.FromMilliseconds(currentTimeMs));
                 scratch.EndTime = scratch.StartTime.Add(TimeSpan.FromMilliseconds(life));
 
-                int x = rng.Next(50, w - 50);
+                int scratchInset = Math.Min(50, w / 2);
+                int x = rng.Next(scratchInset, w - scratchInset);
                 int startY = rng.Next(-100, h / 2);
 
                 // Slightly crooked vertical line

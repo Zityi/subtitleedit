@@ -323,4 +323,83 @@ public class AdvancedEffectTests
         Assert.Contains(list, e => e is AdvancedEffectCinematicTitle);
         Assert.Contains(list, e => e is AdvancedEffectLowerThird);
     }
+
+    private const string SmallScript = "[Script Info]\nPlayResX: 640\nPlayResY: 360\n\n[V4+ Styles]\n";
+
+    [Fact]
+    public void Slides_UseScriptSpaceAndKeepContiguousTiming()
+    {
+        var line = MakeLine(@"{\an8\pos(10,20)\i1}Hello", 1230, 600);
+        (AdvancedEffectSlide Effect, string Start)[] cases =
+        [
+            (new AdvancedEffectSlideUp(), "320,450"),
+            (new AdvancedEffectSlideDown(), "320,0"),
+            (new AdvancedEffectSlideInLeft(), "-640,300"),
+            (new AdvancedEffectSlideInRight(), "1280,300"),
+        ];
+        foreach (var (effect, start) in cases)
+        {
+            var result = effect.ApplyEffect(SmallScript, [line], 1920, 1080, null);
+            Assert.Equal(3, result.Count);
+            Assert.Contains($@"\move({start},320,300,0,200)", result[0].Text);
+            Assert.Contains(@"\pos(320,300)", result[1].Text);
+            Assert.Contains($@"\move(320,300,{start},0,200)", result[2].Text);
+            Assert.Equal(line.StartTime, result[0].StartTime);
+            Assert.Equal(result[0].EndTime, result[1].StartTime);
+            Assert.Equal(result[1].EndTime, result[2].StartTime);
+            Assert.Equal(line.EndTime, result[2].EndTime);
+            Assert.All(result, item =>
+            {
+                Assert.EndsWith(@"{\i1}Hello", item.Text);
+                Assert.DoesNotContain(@"\an8", item.Text);
+                Assert.DoesNotContain(@"\pos(10,20)", item.Text);
+            });
+            Assert.Single(effect.ApplyEffect(SmallScript, [MakeLine("Hi", 0, 20)], 1920, 1080, null));
+        }
+    }
+
+    [Theory]
+    [InlineData("", 384, 288)]
+    [InlineData("PlayResX: 640", 640, 480)]
+    [InlineData("PlayResY: 360", 480, 360)]
+    [InlineData("PlayResX: 1280", 1280, 1024)]
+    [InlineData("PlayResY: 1024", 1280, 1024)]
+    public void MissingScriptDimensions_MatchLibass(string tags, int width, int height)
+    {
+        var header = $"[Script Info]\n{tags}\n";
+        Assert.Equal((width, height), AdvancedEffectUtil.GetScriptResolution(header, 1920, 1080));
+    }
+
+    [Fact]
+    public void ScreenFade_UsesScriptResolutionWithVideoFallback()
+    {
+        var effect = new AdvancedEffectFadeIn();
+        var input = MakeLine("Hello");
+        Assert.Contains("l 640 360", effect.ApplyEffect(SmallScript, [input], 1920, 1080, null)[0].Text);
+        Assert.Contains("l 1920 1080", effect.ApplyEffect("", [input], 1920, 1080, null)[0].Text);
+    }
+
+    [Fact]
+    public void WholeCaptionEffects_KeepTimingAndMarkupAndFitTransformsToDuration()
+    {
+        var line = MakeLine(@"{\i1}Hello", 420, 300);
+        string Apply(AdvancedEffectTextAnimation effect)
+        {
+            var output = Assert.Single(effect.ApplyEffect("", [line], 1280, 720, null));
+            Assert.Equal(line.StartTime, output.StartTime);
+            Assert.Equal(line.EndTime, output.EndTime);
+            Assert.EndsWith(line.Text, output.Text);
+            return output.Text;
+        }
+
+        Assert.Contains(@"\t(200,300,\fscx80\fscy80)", Apply(new AdvancedEffectPopInOut()));
+        var blur = Apply(new AdvancedEffectBlurInOut());
+        Assert.Contains(@"\t(200,300,\blur8)", blur);
+        Assert.Contains(@"\bord0\t(80,100,\bord1)\t(200,220,\bord0)", blur);
+        Assert.Contains(@"\t(250,300,\frz0)", Apply(new AdvancedEffectShake()));
+        Assert.Contains(@"\t(150,300,\fscx100\fscy100)", Apply(new AdvancedEffectPulse()));
+        var pulse = new AdvancedEffectPulse().ApplyEffect("", [MakeLine("Hello", 0, 1800)], 1280, 720, null);
+        Assert.Contains(@"\t(900,1350,\fscx108\fscy108)", pulse.Single().Text);
+        Assert.Equal(@"{\i1}Hello", line.Text);
+    }
 }

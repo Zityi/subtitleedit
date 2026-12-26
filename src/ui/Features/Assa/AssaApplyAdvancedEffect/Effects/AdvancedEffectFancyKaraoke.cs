@@ -19,7 +19,7 @@ namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 /// Set ActiveWordColor to choose the color used for the active word.
 /// Set ApplyGlow to enable/disable the glow effect for the active word.
 /// </summary>
-public class AdvancedEffectFancyKaraoke : IAdvancedEffectDisplay
+public class AdvancedEffectFancyKaraoke : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectFancyKaraoke;
     public string Description => Se.Language.Assa.AdvancedEffectFancyKaraokeDescription;
@@ -32,36 +32,36 @@ public class AdvancedEffectFancyKaraoke : IAdvancedEffectDisplay
     /// When true, ignore explicit active-word markup and auto-sequence whole words
     /// (one subtitle per word, timing = duration / wordCount).
     /// </summary>
-    public bool AutoDetectActiveWord { get; set; } = false;
+    public bool AutoDetectActiveWord { get; set => SetProperty(ref field, value); } = false;
 
     /// <summary>
     /// When true (and auto-sequencing by words), advance the active word from the end of the line
     /// towards the start so the highlight progresses visually right-to-left. Auto-enabled for
     /// right-to-left languages (Hebrew, Arabic, ...) where the default order runs backwards. (#12271)
     /// </summary>
-    public bool RightToLeft { get; set; }
+    public bool RightToLeft { get; set => SetProperty(ref field, value); }
 
     /// <summary>
     /// Glow color used for the active word's 3c (ASS BGR).
     /// </summary>
-    public Color GlowColor { get; set; } = Color.FromRgb(0xFF, 0xDD, 0x00); // &H00DDFF& in ASS BGR
+    public Color GlowColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xDD, 0x00); // &H00DDFF& in ASS BGR
 
     /// <summary>
     /// Color used for the active word's primary color (\1c). Default white.
     /// </summary>
-    public Color ActiveWordColor { get; set; } = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    public Color ActiveWordColor { get; set => SetProperty(ref field, value); } = Color.FromRgb(0xFF, 0xFF, 0xFF);
 
     /// <summary>
     /// Color used for inactive words' primary color (\1c). Default dim gray.
     /// This ensures color is explicitly reset after the active word so subsequent words are not colored.
     /// </summary>
-    public Color InactiveWordColor { get; set; } = Color.FromArgb(0xEE, 0xEE, 0xEE, 0xEE);
+    public Color InactiveWordColor { get; set => SetProperty(ref field, value); } = Color.FromArgb(0xEE, 0xEE, 0xEE, 0xEE);
 
     /// <summary>
     /// When true, apply the glow (3c, blur, scale transform) to the active word.
     /// When false, the active word will be colored but without the glow/pop styling.
     /// </summary>
-    public bool ApplyGlow { get; set; } = true;
+    public bool ApplyGlow { get; set => SetProperty(ref field, value); } = true;
 
     public override string ToString() => Name;
 

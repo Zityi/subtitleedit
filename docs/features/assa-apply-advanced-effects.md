@@ -16,7 +16,7 @@ Effects range from text animations (typewriter, karaoke, bounce-in) to visual en
 ## How to Use
 
 1. Open **ASSA tools → Apply advanced effects...**
-2. Select an effect from the dropdown list
+2. Choose an effect from the gallery or search by name
 3. Choose which lines to affect:
    - **All lines** — Apply to entire subtitle
    - **Selected lines** — Apply only to selected lines
@@ -41,6 +41,11 @@ Some effects show their own settings next to the effect description in the list:
 
 ### Text Animation Effects
 
+These frames show six effects rendered with libass. Times are relative to the start of each caption.
+
+![Pop in/out, Blur in/out, Shake, Pulse, Slide up and Slide down at three points in time](../screenshots/assa-caption-animations.png)
+
+
 | Effect | Description |
 |--------|-------------|
 | **Typewriter** | Characters appear one-by-one as if being typed |
@@ -49,6 +54,12 @@ Some effects show their own settings next to the effect description in the list:
 | **Karaoke** | Highlights each character in sequence, revealing the text left to right like karaoke lyrics |
 | **Karaoke - active word pop** | Dims inactive words and pops/glows a pre-marked active word (via `\u1` or highlight color); can auto-detect the active word |
 | **Scramble reveal** | Text starts scrambled and gradually resolves to the correct characters |
+| **Pop in/out** | The whole caption grows slightly past its normal size, settles, then shrinks and fades out |
+| **Slide up** | The caption enters from below, holds, then slides back down |
+| **Slide down** | The caption enters from above, holds, then slides back up |
+| **Blur in/out** | The caption comes into focus and blurs away as it fades out |
+| **Shake** | A short, damped rocking motion emphasizes the start of the caption |
+| **Pulse** | The whole caption grows and shrinks rhythmically without requiring audio |
 | **Bounce in** | Each character springs in with an elastic pop animation |
 | **Slow zoom-in** | Text starts at normal size and gently grows slightly over the subtitle duration |
 | **Slow zoom-out** | Text starts slightly larger and gently shrinks to normal size over the subtitle duration |
@@ -107,7 +118,7 @@ Applies the effect starting from the first selected line through to the end of t
 
 ## Real-Time Preview
 
-The video player shows a live preview of the selected effect as you change options. The effect is rendered using a temporary ASS file and displayed over the video using libmpv's subtitle rendering.
+The video preview updates when you change the effect, its settings or the set of lines it applies to. The effect is rendered using a temporary ASS file and displayed over the video using libmpv's subtitle rendering.
 
 - **Position control** — Seek through the video to preview the effect at different timestamps
 - **Play/Pause** — Click the video surface to toggle playback
@@ -130,9 +141,9 @@ Each effect generates ASSA override tags (`{\tag}`) to animate properties like:
 
 Many effects split a single subtitle line into multiple lines with sequential timing to create frame-by-frame animation.
 
-### Video Resolution
+### Script Resolution
 
-Effects that involve positioning or drawing (background effects, particles, transitions) adapt to the video resolution. The feature automatically detects the video dimensions or uses a fallback resolution of 1280x720.
+Positioning and drawing effects use the ASS script dimensions (`PlayResX` and `PlayResY`). If the script omits these values, the effects follow libass defaults, including a 384×288 canvas when both are missing.
 
 ### Performance Considerations
 

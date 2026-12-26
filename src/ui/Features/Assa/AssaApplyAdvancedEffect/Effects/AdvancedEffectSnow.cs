@@ -7,12 +7,12 @@ using System.Linq;
 
 namespace Nikse.SubtitleEdit.Features.Assa.AssaApplyAdvancedEffect.Effects;
 
-public class AdvancedEffectSnow : IAdvancedEffectDisplay
+public class AdvancedEffectSnow : ConfigurableEffect, IAdvancedEffectDisplay
 {
     public string Name => Se.Language.Assa.AdvancedEffectSnow;
     public string Description => Se.Language.Assa.AdvancedEffectSnowDescription;
     public bool UsesAudio => false;
-    public int FlakeCount { get; set; } = 200;
+    public int FlakeCount { get; set => SetProperty(ref field, value); } = 200;
 
     public override string ToString() => Name;
 
@@ -26,8 +26,7 @@ public class AdvancedEffectSnow : IAdvancedEffectDisplay
 
         Random rng = new Random(subtitles[0].Text.GetHashCode());
 
-        int screenWidth = width > 0 ? width : 1280;
-        int screenHeight = height > 0 ? height : 720;
+        var (screenWidth, screenHeight) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
 
         var globalStart = subtitles.Min(s => s.StartTime);
         var globalEnd = subtitles.Max(s => s.EndTime);

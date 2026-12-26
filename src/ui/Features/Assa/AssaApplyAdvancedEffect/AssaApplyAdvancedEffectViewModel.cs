@@ -50,16 +50,17 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
 
     private readonly string _tempSubtitleFileName;
     private readonly SubtitleFormat _assaFormat;
-    private LibMpvDynamicPlayer? _mpvPlayer;
+    private Func<string, bool, int>? _loadPreview;
     private bool _isSubtitleLoaded;
     private string _oldSubtitleText;
     private WavePeakData2? _wavePeaks;
     private Subtitle _subtitle;
     private string? _videoFileName;
-    private bool _closed; // set by OnClosing; stops the posted half of Initialize from starting a pump on a disposed player
+    private bool _closed;
+    private bool _previewPending;
+    private bool _previewRunning;
     private const string SamplePreviewText = "Subtitle Edit";
     private bool _isFiltering;
-    private UiTickPump _positionTimer = new(TimeSpan.FromMilliseconds(750)); // posted ticks, not a DispatcherTimer - see UiTickPump
     private List<SubtitleLineViewModel> _subtitleLines = new List<SubtitleLineViewModel>();
     private List<SubtitleLineViewModel> _selectedSubtitleLines = new List<SubtitleLineViewModel>();
     private FfmpegMediaInfo2? _mediaInfo;
@@ -175,10 +176,6 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
 
         Dispatcher.UIThread.Post(() =>
         {
-            // Closed before this post ran: OnClosing has already stopped the (placeholder) pump
-            // and disposed the player, so the pump started below would never be stopped and
-            // would poll the dead player for the rest of the session - every poll an
-            // error-log entry.
             if (_closed)
             {
                 return;
@@ -197,8 +194,6 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
             {
                 SelectionInfo = string.Format(Se.Language.General.SelectedlinesX, string.Join(", ", _selectedSubtitleLines.Select(s => s.Number)));
             }
-
-            StartTitleTimer();
         });
     }
 
@@ -264,11 +259,21 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
         }
     }
 
-    partial void OnSelectedOverrideTagChanged(IAdvancedEffectDisplay? value)
+    partial void OnSelectedOverrideTagChanged(IAdvancedEffectDisplay? oldValue, IAdvancedEffectDisplay? newValue)
     {
-        if (value != null && SelectedGalleryEffect != value && FilteredEffects.Contains(value))
+        if (oldValue is ConfigurableEffect previous)
         {
-            SelectedGalleryEffect = value;
+            previous.PropertyChanged -= OnSettingChanged;
+        }
+        if (newValue is ConfigurableEffect current)
+        {
+            current.PropertyChanged += OnSettingChanged;
+        }
+        RequestPreview();
+
+        if (newValue != null && SelectedGalleryEffect != newValue && FilteredEffects.Contains(newValue))
+        {
+            SelectedGalleryEffect = newValue;
         }
     }
 
@@ -290,59 +295,97 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
         }
     }
 
-    private void StartTitleTimer()
+    partial void OnAdjustAllChanged(bool value) => RequestPreview();
+    partial void OnAdjustSelectedLinesChanged(bool value) => RequestPreview();
+    partial void OnAdjustSelectedLinesAndForwardChanged(bool value) => RequestPreview();
+
+    private void OnSettingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RequestPreview();
+
+    internal void StartPreview(Func<string, bool, int> loadPreview)
     {
-        _positionTimer = new UiTickPump(TimeSpan.FromMilliseconds(750));
-        _positionTimer.Tick += async (s, e) =>
+        _loadPreview = loadPreview;
+        RequestPreview();
+    }
+
+    // Coalesce edits and keep at most one background render in flight.
+    private async void RequestPreview()
+    {
+        if (_closed || _loadPreview == null)
         {
-            if (_mpvPlayer == null)
-            {
-                return;
-            }
+            return;
+        }
 
-            _positionTimer.Stop();
-            try
-            {
-                var (subtitle, text) = await Task.Run(() =>
-                {
-                    var built = BuildPreviewSubtitle();
-                    return (built, _assaFormat.ToText(built, string.Empty));
-                });
+        _previewPending = true;
+        if (_previewRunning)
+        {
+            return;
+        }
 
-                if (_oldSubtitleText == text)
+        _previewRunning = true;
+        try
+        {
+            while (_previewPending && !_closed)
+            {
+                await Task.Delay(150);
+                if (_closed)
                 {
                     return;
                 }
 
-                _oldSubtitleText = text;
+                _previewPending = false;
+                var effect = SelectedOverrideTag is ConfigurableEffect settings ? settings.Snapshot() : SelectedOverrideTag;
+                var all = AdjustAll;
+                var selected = AdjustSelectedLines;
+                var forward = AdjustSelectedLinesAndForward;
+                var text = await Task.Run(() =>
+                    _assaFormat.ToText(BuildPreviewSubtitle(effect, all, selected, forward), string.Empty));
+
+                if (_closed || _previewPending || _oldSubtitleText == text)
+                {
+                    continue;
+                }
+
                 await File.WriteAllTextAsync(_tempSubtitleFileName, text);
-                if (!_isSubtitleLoaded)
+                if (_closed)
                 {
-                    _isSubtitleLoaded = true;
-                    _mpvPlayer.SubAdd(_tempSubtitleFileName);
-                }
-                else
-                {
-                    _mpvPlayer.SubReload();
+                    DeletePreviewFile();
+                    return;
                 }
 
-                UpdatedSubtitle = subtitle;
+                // mpv can still be initializing. Retry the command using the same file.
+                for (var attempt = 0; attempt < 5 && !_closed && !_previewPending; attempt++)
+                {
+                    if (_loadPreview(_tempSubtitleFileName, _isSubtitleLoaded) >= 0)
+                    {
+                        _isSubtitleLoaded = true;
+                        _oldSubtitleText = text;
+                        break;
+                    }
+                    await Task.Delay(250);
+                }
             }
-            finally
+        }
+        catch (Exception exception)
+        {
+            Se.LogError(exception, "Advanced effects preview failed");
+        }
+        finally
+        {
+            _previewRunning = false;
+            // A failed render may have been superseded while awaiting the worker or file write.
+            if (_previewPending && !_closed)
             {
-                _positionTimer.Start();
+                RequestPreview();
             }
-        };
-
-        _positionTimer.Start();
+        }
     }
 
-    private Subtitle BuildPreviewSubtitle()
+    private Subtitle BuildPreviewSubtitle(IAdvancedEffectDisplay? effect, bool all, bool selected, bool forward)
     {
-        var effect = SelectedOverrideTag;
-        var result = new Subtitle();
-        _subtitle.Header = string.IsNullOrEmpty(_subtitle.Header) ? AdvancedSubStationAlpha.DefaultHeader : _subtitle.Header;
-        result.Header = _subtitle.Header;
+        var result = new Subtitle
+        {
+            Header = string.IsNullOrEmpty(_subtitle.Header) ? AdvancedSubStationAlpha.DefaultHeader : _subtitle.Header,
+        };
 
         if (effect == null || Paragraphs.Count == 0)
         {
@@ -359,9 +402,9 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
 
         foreach (var item in Paragraphs)
         {
-            var shouldAffect = AdjustAll
-                || (AdjustSelectedLines && _selectedSubtitleLineIds.Contains(item.Subtitle.Id))
-                || (AdjustSelectedLinesAndForward && idx >= _firstSelectedIndex);
+            var shouldAffect = all
+                || (selected && _selectedSubtitleLineIds.Contains(item.Subtitle.Id))
+                || (forward && idx >= _firstSelectedIndex);
 
             if (shouldAffect)
             {
@@ -409,7 +452,7 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
     [RelayCommand]
     private void Ok()
     {
-        UpdatedSubtitle = BuildPreviewSubtitle();
+        UpdatedSubtitle = BuildPreviewSubtitle(SelectedOverrideTag, AdjustAll, AdjustSelectedLines, AdjustSelectedLinesAndForward);
         _subtitle.Header = UpdatedSubtitle.Header; // effects may add styles (the main window keeps this subtitle's header)
         OkPressed = true;
         Window?.Close();
@@ -447,8 +490,13 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
     internal void OnClosing()
     {
         _closed = true;
-        _positionTimer.Stop();
         VideoPlayerControl.CloseAndDisposePlayer();
+        DeletePreviewFile();
+        UiUtil.SaveWindowPosition(Window);
+    }
+
+    private void DeletePreviewFile()
+    {
         try
         {
             if (File.Exists(_tempSubtitleFileName))
@@ -460,8 +508,6 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
         {
             // ignore
         }
-
-        UiUtil.SaveWindowPosition(Window);
     }
 
     internal async void OnLoaded()
@@ -478,7 +524,15 @@ public partial class AssaApplyAdvancedEffectViewModel : ObservableObject
 
         Dispatcher.UIThread.Post(() =>
         {
-            _mpvPlayer = VideoPlayerControl.VideoPlayer as LibMpvDynamicPlayer;
+            if (_closed)
+            {
+                return;
+            }
+
+            if (VideoPlayerControl.VideoPlayer is LibMpvDynamicPlayer player)
+            {
+                StartPreview((path, reload) => reload ? player.SubReload() : player.SubAdd(path));
+            }
 
             if (Paragraphs.Count == 0)
             {

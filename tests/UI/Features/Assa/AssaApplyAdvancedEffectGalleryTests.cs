@@ -95,4 +95,50 @@ public class AssaApplyAdvancedEffectGalleryTests
         vm.SelectedParagraphIndex = 1;
         Assert.Equal("Subtitle Edit", vm.PreviewText);
     }
+
+    [AvaloniaFact]
+    public async Task VideoPreview_RetriesLoadAndRespondsToSettingsUntilClosed()
+    {
+        var vm = MakeViewModel("Hello world");
+        var spacing = vm.OverrideTags.OfType<AdvancedEffectWordSpacing>().Single();
+        vm.SelectedOverrideTag = spacing;
+        var first = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var next = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var attempts = 0;
+        var reloads = 0;
+        vm.StartPreview((path, reload) =>
+        {
+            if (++attempts == 1)
+            {
+                return -3;
+            }
+            if (reload)
+            {
+                reloads++;
+                next.TrySetResult(File.ReadAllText(path));
+            }
+            else
+            {
+                first.TrySetResult(File.ReadAllText(path));
+            }
+            return 0;
+        });
+        try
+        {
+            var original = await first.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            spacing.SpacingPixels = 16;
+            spacing.SpacingPixels = 22;
+            var changed = await next.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.NotEqual(original, changed);
+            Assert.Contains(@"\fsp22", changed);
+            spacing.SpacingPixels = 30;
+        }
+        finally
+        {
+            vm.OnClosing();
+        }
+        await Task.Delay(300);
+        Assert.Equal(3, attempts);
+        Assert.Equal(1, reloads);
+    }
 }

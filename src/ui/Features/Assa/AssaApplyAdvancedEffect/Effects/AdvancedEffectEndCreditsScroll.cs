@@ -23,8 +23,7 @@ public class AdvancedEffectEndCreditsScroll : IAdvancedEffectDisplay
             return result;
         }
 
-        int screenWidth = width > 0 ? width : 1356;
-        int screenHeight = height > 0 ? height : 678;
+        var (screenWidth, screenHeight) = AdvancedEffectUtil.GetScriptResolution(header, width, height);
         int centerX = screenWidth / 2;
 
         double travelDurationMs = 12000;

@@ -27,6 +27,12 @@ public enum EffectPreviewKind
     FadeInOut,
     SlideInLeft,
     SlideInRight,
+    PopInOut,
+    BlurInOut,
+    SlideUp,
+    SlideDown,
+    Shake,
+    Pulse,
     BounceIn,
     ZoomIn,
     ZoomOut,
@@ -95,8 +101,8 @@ public static class AdvancedEffectCatalog
                 AdvancedEffectScrambleReveal or AdvancedEffectWordSpacing or AdvancedEffectHighlightBox or
                 AdvancedEffectSingleWordPop or AdvancedEffectBoldCaptions or AdvancedEffectSmoothFill or
                 AdvancedEffectBlurInWords => AdvancedEffectCategory.Words,
-            AdvancedEffectFadeIn or AdvancedEffectFadeOut or AdvancedEffectFadeInOut or AdvancedEffectSlideInLeft or
-                AdvancedEffectSlideInRight or AdvancedEffectBounceIn or AdvancedEffectSlowZoomIn or
+            AdvancedEffectFadeIn or AdvancedEffectFadeOut or AdvancedEffectFadeInOut or AdvancedEffectSlide or
+                AdvancedEffectPopInOut or AdvancedEffectBlurInOut or AdvancedEffectBounceIn or AdvancedEffectSlowZoomIn or
                 AdvancedEffectSlowZoomOut or AdvancedEffectTvClose or AdvancedEffectRollingCaptions => AdvancedEffectCategory.InOut,
             AdvancedEffectSnow or AdvancedEffectRain or AdvancedEffectStarfield or AdvancedEffectFireflies or
                 AdvancedEffectConfetti or AdvancedEffectHearts or AdvancedEffectMatrix or
@@ -116,6 +122,12 @@ public static class AdvancedEffectCatalog
             AdvancedEffectFadeInOut => EffectPreviewKind.FadeInOut,
             AdvancedEffectSlideInLeft => EffectPreviewKind.SlideInLeft,
             AdvancedEffectSlideInRight => EffectPreviewKind.SlideInRight,
+            AdvancedEffectPopInOut => EffectPreviewKind.PopInOut,
+            AdvancedEffectBlurInOut => EffectPreviewKind.BlurInOut,
+            AdvancedEffectSlideUp => EffectPreviewKind.SlideUp,
+            AdvancedEffectSlideDown => EffectPreviewKind.SlideDown,
+            AdvancedEffectShake => EffectPreviewKind.Shake,
+            AdvancedEffectPulse => EffectPreviewKind.Pulse,
             AdvancedEffectBounceIn => EffectPreviewKind.BounceIn,
             AdvancedEffectSlowZoomIn => EffectPreviewKind.ZoomIn,
             AdvancedEffectSlowZoomOut => EffectPreviewKind.ZoomOut,
