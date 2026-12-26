@@ -3599,7 +3599,7 @@
       "makingSpeech": "Új beszéd létrehozása...",
       "savingVideo": "Videó mentése...",
       "languageNotSupportedByEngineX": "A(z) {0} nem tud beszélni ezen a nyelven. Válasszon másik hangmotort.",
-      "clonedVoiceStillSwearsX": "A klónozott hang továbbra is káromkodást mondott a(z) \"0}\" helyett. Próbálkozzon másik motorral, vagy némítsa vagy sípoltassa ki a szót.",
+      "clonedVoiceStillSwearsX": "A klónozott hang továbbra is káromkodást mondott a(z) \"{0}\" helyett. Próbálkozzon másik motorral, vagy némítsa vagy sípoltassa ki a szót.",
       "failedX": "Nem sikerült eltávolítani a káromkodásokat: {0}",
       "cannotOverwriteInput": "Válasszon másik fájlnevet – az olvasás alatt álló videó nem írható felül.",
       "noAudioTrack": "A videó nem tartalmaz hangsávot."
